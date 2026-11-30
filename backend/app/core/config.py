@@ -2,10 +2,11 @@
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parent.parent.parent / ".env")
 
 
 def _parse_port(raw_port: str | None, default: int = 3000) -> int:
@@ -37,6 +38,11 @@ class Settings:
     cors_origins: tuple[str, ...] = tuple(
         _parse_cors_origins(os.getenv("CORS_ORIGINS"))
     )
+    groq_api_key: str | None = os.getenv("GROQ_API_KEY") or None
+    groq_model: str = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+    jwt_secret: str = os.getenv("JWT_SECRET", "dev-change-this-secret")
+    jwt_algorithm: str = os.getenv("JWT_ALGORITHM", "HS256")
+    jwt_expiry_hours: int = int(os.getenv("JWT_EXPIRY_HOURS", "24"))
 
 
 settings = Settings()
