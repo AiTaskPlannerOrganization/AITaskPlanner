@@ -48,6 +48,21 @@ const PATHS = {
       <path d="M9 4v16M15 4v16" />
     </>
   ),
+  folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5" />
+    </>
+  ),
+  arrowRight: <path d="M5 12h14m-5-5l5 5-5 5" />,
+  calendar: (
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M8 3v4M16 3v4M3 10h18" />
+    </>
+  ),
+  layers: <path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5" />,
   target: (
     <>
       <circle cx="12" cy="12" r="9" />

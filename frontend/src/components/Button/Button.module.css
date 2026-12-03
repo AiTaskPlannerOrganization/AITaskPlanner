@@ -1,3 +1,7 @@
+.button svg {
+  flex: none;
+}
+
 .button {
   position: relative;
   display: inline-flex;
