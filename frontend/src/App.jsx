@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Layout } from './components';
 import { AuthPage } from './components/Auth/AuthPage';
-import { Home, NotFound } from './pages';
+import { Home, NotFound, Projects } from './pages';
 import { apiClient } from './api/client';
 
 export function App() {
@@ -42,6 +42,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<Layout user={user} onLogout={logout} />}>
           <Route index element={<Home />} />
+          <Route path="projects" element={<Projects />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

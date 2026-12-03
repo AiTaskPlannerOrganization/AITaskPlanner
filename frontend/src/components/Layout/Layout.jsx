@@ -18,6 +18,9 @@ export function Layout({ user, onLogout }) {
             <NavLink to="/" className={navLinkClass} end>
               Головна
             </NavLink>
+            <NavLink to="/projects" className={navLinkClass}>
+              Проєкти
+            </NavLink>
           </nav>
           {user && (
             <div className={styles.userActions}>
@@ -34,7 +37,7 @@ export function Layout({ user, onLogout }) {
 
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
-          <p>© {new Date().getFullYear()} AITaskPlanner Team. Веб-технології та веб-дизайн (ПР4).</p>
+          <p>© {new Date().getFullYear()} AITaskPlanner Team. Веб-технології та веб-дизайн · MVP (ПР5).</p>
           <div className={styles.footerLinks}>
             <span className={styles.footerLink}>React + Vite</span>
             <span className={styles.footerLink}>CSS Modules</span>
