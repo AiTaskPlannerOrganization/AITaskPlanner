@@ -49,14 +49,19 @@ class ContextUpdate(BaseModel):
     description: str = Field(min_length=1)
 
 
-class TaskCreate(BaseModel):
-    board_id: int = Field(gt=0)
+class TaskFields(BaseModel):
+    """Task fields without board_id: bulk items take the board from the request itself."""
+
     title: str = Field(min_length=1, max_length=255)
     description: str = ""
     category: Literal["Backend", "Frontend", "Database", "Testing", "DevOps"]
     estimated_hours: float = Field(gt=0)
     status: Literal["TODO", "IN_PROGRESS", "REVIEW", "DONE"] = "TODO"
     definition_of_done: list[DefinitionOfDoneItem] = Field(default_factory=list)
+
+
+class TaskCreate(TaskFields):
+    board_id: int = Field(gt=0)
 
 
 class TaskUpdate(BaseModel):
@@ -88,7 +93,7 @@ class TaskResponse(TaskCreate):
 class BulkTaskCreate(BaseModel):
     board_id: int = Field(gt=0)
     epic_title: str = Field(min_length=1, max_length=80)
-    tasks: list[TaskCreate] = Field(min_length=1, max_length=7)
+    tasks: list[TaskFields] = Field(min_length=1, max_length=7)
 
 
 class RegisterRequest(BaseModel):
