@@ -1,8 +1,8 @@
-/** API проєктів і дошок (backend/app/api/routes/projects.py). */
+/**
+ * API проєктів і дошок (backend/app/api/routes/projects.py).
+ * Токен авторизації додає спільний apiClient.
+ */
 import { apiClient } from './client';
-import { authHeaders } from './auth';
-
-const withAuth = (options = {}) => ({ ...options, headers: { ...authHeaders(), ...options.headers } });
 
 /** Помилка FastAPI: { detail } або { detail: [{ msg }] } → зрозумілий текст. */
 export function apiErrorMessage(err, fallback = 'Не вдалося виконати запит.') {
@@ -14,15 +14,15 @@ export function apiErrorMessage(err, fallback = 'Не вдалося викон�
   return fallback;
 }
 
-export const listProjects = (options) => apiClient('/api/projects', withAuth(options));
+export const listProjects = (options) => apiClient('/api/projects', options);
 
 export const createProject = ({ name, description = '', tech_context = '' }) =>
-  apiClient('/api/projects', withAuth({ method: 'POST', body: { name, description, tech_context } }));
+  apiClient('/api/projects', { method: 'POST', body: { name, description, tech_context } });
 
 export const updateProject = (id, patch) =>
-  apiClient(`/api/projects/${id}`, withAuth({ method: 'PATCH', body: patch }));
+  apiClient(`/api/projects/${id}`, { method: 'PATCH', body: patch });
 
-export const deleteProject = (id) => apiClient(`/api/projects/${id}`, withAuth({ method: 'DELETE' }));
+export const deleteProject = (id) => apiClient(`/api/projects/${id}`, { method: 'DELETE' });
 
 export const createBoard = (projectId, name) =>
-  apiClient(`/api/projects/${projectId}/boards`, withAuth({ method: 'POST', body: { name } }));
+  apiClient(`/api/projects/${projectId}/boards`, { method: 'POST', body: { name } });
