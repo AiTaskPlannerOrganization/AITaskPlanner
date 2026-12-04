@@ -4,7 +4,7 @@ import styles from './Layout.module.css';
 const navLinkClass = ({ isActive }) =>
   isActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink;
 
-export function Layout() {
+export function Layout({ user, onLogout }) {
   return (
     <div className={styles.layout}>
       <header className={styles.header}>
@@ -19,6 +19,12 @@ export function Layout() {
               Головна
             </NavLink>
           </nav>
+          {user && (
+            <div className={styles.userActions}>
+              <span className={styles.userName}>{user.username}</span>
+              <button type="button" className={styles.logoutButton} onClick={onLogout}>Вийти</button>
+            </div>
+          )}
         </div>
       </header>
 

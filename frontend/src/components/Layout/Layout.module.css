@@ -133,6 +133,31 @@
   color: var(--color-text-primary);
 }
 
+.userActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.userName {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.logoutButton {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.logoutButton:hover {
+  border-color: var(--color-status-danger);
+  color: #fda4af;
+}
+
 @media (width <= 480px) {
   .badge {
     display: none;

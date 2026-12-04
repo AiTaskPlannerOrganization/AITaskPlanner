@@ -43,6 +43,11 @@ async function parseBody(response) {
  */
 export async function apiClient(endpoint, options = {}) {
   const headers = new Headers(options.headers);
+  const token = localStorage.getItem('ai_task_planner_token');
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
   let { body } = options;
 
   if (isJsonBody(body)) {
@@ -55,6 +60,12 @@ export async function apiClient(endpoint, options = {}) {
   const data = await parseBody(response);
 
   if (!response.ok) {
+    if (response.status === 401) {
+      localStorage.removeItem('ai_task_planner_token');
+      localStorage.removeItem('ai_task_planner_user');
+      window.dispatchEvent(new Event('auth-expired'));
+    }
+
     const message =
       data && typeof data === 'object' && typeof data.message === 'string'
         ? data.message
