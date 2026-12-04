@@ -35,7 +35,7 @@
   place-content: center;
   inline-size: 2rem;
   block-size: 2rem;
-  background: linear-gradient(135deg, var(--color-indigo-500), #8b5cf6);
+  background: var(--gradient-brand);
   color: white;
   border-radius: var(--radius-md);
   font-weight: var(--font-weight-bold);
@@ -159,7 +159,16 @@
 }
 
 @media (width <= 480px) {
-  .badge {
+  .header {
+    padding-inline: var(--space-4);
+  }
+
+  .headerInner {
+    gap: var(--space-2);
+  }
+
+  .badge,
+  .userName {
     display: none;
   }
 }

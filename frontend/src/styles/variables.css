@@ -87,4 +87,31 @@
 
   /* Layout Constraints */
   --max-content-width: 1200px;
+
+  /* MVP: accents, glass, glow and motion */
+  --color-violet-500: #8b5cf6;
+  --color-cyan-400: #22d3ee;
+  --color-amber-400: #fbbf24;
+  --color-emerald-400: #34d399;
+  --color-rose-400: #fb7185;
+  --gradient-brand: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #22d3ee 100%);
+  --gradient-text: linear-gradient(120deg, #a5b4fc 0%, #c4b5fd 45%, #67e8f9 100%);
+  --glass-bg: rgb(15 23 42 / 62%);
+  --glass-bg-strong: rgb(15 23 42 / 82%);
+  --glass-border: rgb(148 163 184 / 14%);
+  --glass-highlight: rgb(255 255 255 / 6%);
+  --shadow-glow: 0 0 0 1px rgb(99 102 241 / 35%), 0 8px 32px -8px rgb(99 102 241 / 55%);
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 4%) inset, 0 6px 20px -10px rgb(0 0 0 / 60%);
+  --shadow-lift: 0 22px 48px -16px rgb(0 0 0 / 75%), 0 0 0 1px rgb(129 140 248 / 45%);
+  --color-col-todo: #818cf8;
+  --color-col-progress: #fbbf24;
+  --color-col-review: #c084fc;
+  --color-col-done: #34d399;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 240ms;
+  --duration-slow: 420ms;
 }

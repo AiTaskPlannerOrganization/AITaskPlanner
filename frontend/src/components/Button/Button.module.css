@@ -1,0 +1,109 @@
+.button svg {
+  flex: none;
+}
+
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 2.5rem;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration-normal) ease,
+    transform var(--duration-fast) ease,
+    opacity var(--duration-fast) ease;
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.sm {
+  min-block-size: 2rem;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-xs);
+}
+
+.iconOnly {
+  padding-inline: 0;
+  inline-size: 2.5rem;
+}
+
+.sm.iconOnly {
+  inline-size: 2rem;
+}
+
+.primary {
+  color: white;
+  background: var(--gradient-brand);
+  background-size: 160% 160%;
+  background-position: 0% 50%;
+  box-shadow: 0 1px 0 0 rgb(255 255 255 / 25%) inset, 0 8px 24px -10px rgb(99 102 241 / 80%);
+}
+
+.primary:hover:not(:disabled) {
+  background-position: 100% 50%;
+  box-shadow: 0 1px 0 0 rgb(255 255 255 / 30%) inset, 0 10px 32px -8px rgb(139 92 246 / 85%);
+}
+
+.secondary {
+  color: var(--color-text-primary);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(8px);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--color-bg-surface-elevated);
+  border-color: var(--color-border-default);
+}
+
+.ghost {
+  color: var(--color-text-secondary);
+}
+
+.ghost:hover:not(:disabled) {
+  color: var(--color-text-primary);
+  background: rgb(148 163 184 / 10%);
+}
+
+.danger {
+  color: var(--color-rose-400);
+  background: rgb(244 63 94 / 10%);
+  border: 1px solid rgb(244 63 94 / 30%);
+}
+
+.danger:hover:not(:disabled) {
+  color: white;
+  background: rgb(244 63 94 / 85%);
+}
+
+.spinner {
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 2px solid rgb(255 255 255 / 35%);
+  border-block-start-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}

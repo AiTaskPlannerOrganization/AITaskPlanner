@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useParams } from 'react-router-dom';
 import { Layout } from './components';
 import { AuthPage } from './components/Auth/AuthPage';
-import { Home, NotFound } from './pages';
+import { Home, NotFound, Projects } from './pages';
 import { apiClient } from './api/client';
+
+/** Дошка проєкту: key скидає стан, коли користувач переходить до іншого проєкту. */
+function ProjectBoardRoute() {
+  const { projectId } = useParams();
+  return <Home key={projectId} projectId={Number(projectId)} />;
+}
 
 export function App() {
   const [user, setUser] = useState(() => {
@@ -41,7 +47,8 @@ export function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Layout user={user} onLogout={logout} />}>
-          <Route index element={<Home />} />
+          <Route index element={<Projects />} />
+          <Route path="projects/:projectId" element={<ProjectBoardRoute />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
