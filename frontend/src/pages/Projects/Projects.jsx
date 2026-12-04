@@ -8,6 +8,7 @@ import { ProjectDialog } from '../../components/ProjectDialog/ProjectDialog';
 import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
 import { Button } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
+import { withTransition } from '../../utils/withTransition';
 import styles from './Projects.module.css';
 
 const plural = (n, [one, few, many]) => {
@@ -18,17 +19,8 @@ const plural = (n, [one, few, many]) => {
   return many;
 };
 
-/** Плавний перехід між сторінками, де браузер підтримує View Transitions (інакше — звичайний). */
-function withTransition(update) {
-  if (typeof document !== 'undefined' && document.startViewTransition) {
-    document.startViewTransition(update);
-  } else {
-    update();
-  }
-}
-
 /** Сторінка проєктів: сітка карток замість випадаючого списку. */
-export function Projects({ onOpenProject }) {
+export function Projects() {
   useDocumentTitle('Проєкти');
   const navigate = useNavigate();
   const searchId = useId();
@@ -43,8 +35,10 @@ export function Projects({ onOpenProject }) {
 
   const open = (project) => {
     const board = project.boards?.[0];
-    if (onOpenProject) return onOpenProject(project, board);
-    withTransition(() => navigate(`/projects/${project.id}${board ? `/boards/${board.id}` : ''}`));
+    // Проєкт передаємо в state: дошка одразу малює шапку, і картка «перетікає» в неї.
+    withTransition(() =>
+      navigate(`/projects/${project.id}${board ? `?board=${board.id}` : ''}`, { state: { project } }),
+    );
   };
 
   return (

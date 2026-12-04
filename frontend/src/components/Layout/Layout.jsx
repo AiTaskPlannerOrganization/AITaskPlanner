@@ -1,10 +1,10 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import styles from './Layout.module.css';
 
-const navLinkClass = ({ isActive }) =>
-  isActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink;
-
 export function Layout({ user, onLogout }) {
+  const { pathname } = useLocation();
+  // «Проєкти» активні і на списку, і всередині дошки проєкту
+  const inProjects = pathname === '/' || pathname.startsWith('/projects/');
   return (
     <div className={styles.layout}>
       <header className={styles.header}>
@@ -15,12 +15,13 @@ export function Layout({ user, onLogout }) {
             <span className={styles.badge}>v0.1.0-alpha</span>
           </div>
           <nav className={styles.nav} aria-label="Головна навігація">
-            <NavLink to="/" className={navLinkClass} end>
-              Головна
-            </NavLink>
-            <NavLink to="/projects" className={navLinkClass}>
+            <Link
+              to="/"
+              className={inProjects ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink}
+              aria-current={pathname === '/' ? 'page' : undefined}
+            >
               Проєкти
-            </NavLink>
+            </Link>
           </nav>
           {user && (
             <div className={styles.userActions}>

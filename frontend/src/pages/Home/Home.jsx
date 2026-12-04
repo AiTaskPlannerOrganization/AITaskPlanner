@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { apiClient } from '../../api/client';
+import { Icon } from '../../components/Icon/Icon';
+import { initials, projectHue, techTags } from '../../features/projects/projectUtils';
+import { withTransition } from '../../utils/withTransition';
 import styles from './Home.module.css';
 
 const COLUMNS = [
@@ -15,6 +19,12 @@ const CATEGORY_CLASS = {
   Backend: 'backend', Frontend: 'frontend', Database: 'database', Testing: 'testing', DevOps: 'devops',
 };
 
+/** Поточна дошка, якщо вона є в проєкті, інакше — перша дошка проєкту. */
+function pickBoard(project, current) {
+  const ids = project?.boards?.map((board) => board.id) ?? [];
+  return ids.includes(current) ? current : (ids[0] ?? null);
+}
+
 function makeDodIds(items) {
   return items.map((item, index) => ({
     id: item.id || `dod-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 7)}`,
@@ -23,10 +33,15 @@ function makeDodIds(items) {
   }));
 }
 
-export function Home() {
-  useDocumentTitle('AI Task Planner');
+/** Робоча дошка проєкту: /projects/:projectId?board=:boardId */
+export function Home({ projectId }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  // Проєкт зі сторінки проєктів (state) — шапка малюється одразу, ще до відповіді API.
+  const initialProject = location.state?.project?.id === projectId ? location.state.project : null;
 
-  const [context, setContext] = useState('');
+  const [context, setContext] = useState(() => initialProject?.tech_context || '');
   const [contextOpen, setContextOpen] = useState(true);
   const [contextSaving, setContextSaving] = useState(false);
   const [feature, setFeature] = useState('');
@@ -43,9 +58,14 @@ export function Home() {
   const [viewMode, setViewMode] = useState('board');
   const [epicTitle, setEpicTitle] = useState('');
   const [collapsedEpics, setCollapsedEpics] = useState({});
-  const [projects, setProjects] = useState([]);
-  const [activeProjectId, setActiveProjectId] = useState(null);
-  const [activeBoardId, setActiveBoardId] = useState(null);
+  const [projects, setProjects] = useState(() => (initialProject ? [initialProject] : []));
+  const [projectsLoaded, setProjectsLoaded] = useState(false);
+  const [activeBoardId, setActiveBoardId] = useState(
+    () => Number(searchParams.get('board')) || initialProject?.boards?.[0]?.id || null,
+  );
+  const activeProjectId = projectId;
+  const activeProject = projects.find((project) => project.id === projectId);
+  useDocumentTitle(activeProject?.name || 'Дошка');
 
   const NO_EPIC_ID = '__NO_EPIC__';
   const orphanTasks = tasks.filter((task) => !task.epic || task.epic === null);
@@ -54,15 +74,12 @@ export function Home() {
     try {
       const data = await apiClient('/api/projects');
       setProjects(data);
-      if (data.length > 0) {
-        setActiveProjectId((current) => current ?? data[0].id);
-        setContext((current) => current || data[0].tech_context || '');
-        setActiveBoardId((current) => current ?? data[0].boards?.[0]?.id ?? null);
-      }
+      const project = data.find((item) => item.id === projectId);
+      if (project) setActiveBoardId((current) => pickBoard(project, current));
     } catch (err) {
       setError(err.message);
     }
-  }, []);
+  }, [projectId]);
 
   const loadEpics = useCallback(async () => {
     if (!activeBoardId) return;
@@ -91,15 +108,24 @@ export function Home() {
       .then((data) => {
         if (ignore) return;
         setProjects(data);
-        if (data.length > 0) {
-          setActiveProjectId((current) => current ?? data[0].id);
-          setContext((current) => current || data[0].tech_context || '');
-          setActiveBoardId((current) => current ?? data[0].boards?.[0]?.id ?? null);
+        const project = data.find((item) => item.id === projectId);
+        if (project) {
+          setContext((current) => current || project.tech_context || '');
+          setActiveBoardId((current) => pickBoard(project, current));
         }
       })
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(err.message))
+      .finally(() => {
+        if (!ignore) setProjectsLoaded(true);
+      });
     return () => { ignore = true; };
-  }, []);
+  }, [projectId]);
+
+  // Активна дошка — в адресі (?board=), щоб посилання й оновлення сторінки відкривали ту саму дошку.
+  useEffect(() => {
+    if (!activeBoardId || searchParams.get('board') === String(activeBoardId)) return;
+    setSearchParams({ board: String(activeBoardId) }, { replace: true, state: location.state });
+  }, [activeBoardId, searchParams, setSearchParams, location.state]);
 
   useEffect(() => {
     if (!activeBoardId) return;
@@ -250,38 +276,10 @@ export function Home() {
     }
   };
 
-  const deleteProject = async () => {
-    if (!activeProjectId) return;
-    const project = projects.find((item) => item.id === activeProjectId);
-    if (!project || !window.confirm(`Видалити проєкт «${project.name}» і всі його дошки?`)) return;
-    try {
-      await apiClient(`/api/projects/${activeProjectId}`, { method: 'DELETE' });
-      const remaining = projects.filter((item) => item.id !== activeProjectId);
-      setProjects(remaining);
-      if (remaining[0]) selectProject(remaining[0]); else { setActiveProjectId(null); setActiveBoardId(null); setContext(''); }
-    } catch (err) {
-      setError(err.message);
-    }
-  };
-
-  const activeProject = projects.find((project) => project.id === activeProjectId);
-
-  const selectProject = (project) => {
-    setActiveProjectId(project.id);
-    setContext(project.tech_context || '');
-    setActiveBoardId(project.boards?.[0]?.id || null);
-  };
-
-  const createProject = async () => {
-    const name = window.prompt('Назва нового проєкту');
-    if (!name?.trim()) return;
-    try {
-      const project = await apiClient('/api/projects', { method: 'POST', body: { name: name.trim(), description: '', tech_context: '' } });
-      setProjects((current) => [project, ...current]);
-      selectProject(project);
-    } catch (err) {
-      setError(err.message);
-    }
+  const goToProjects = (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+    event.preventDefault();
+    withTransition(() => navigate('/'));
   };
 
   const createBoard = async () => {
@@ -326,30 +324,74 @@ export function Home() {
     })}</div>
   );
 
+  if (!activeProject) {
+    return (
+      <div className={styles.container}>
+        {projectsLoaded ? (
+          <section className={styles.notFound}>
+            <Icon name="folder" size={32} />
+            <h1>Проєкт не знайдено</h1>
+            <p>{error || 'Можливо, його видалили або посилання застаріло.'}</p>
+            <Link to="/" className={styles.primaryButton}>
+              <Icon name="back" size={16} /> До проєктів
+            </Link>
+          </section>
+        ) : (
+          <section className={`${styles.projectHeader} ${styles.headerSkeleton}`} aria-busy="true" aria-label="Завантаження проєкту">
+            <span className={styles.skeletonLine} />
+            <span className={styles.skeletonTitle} />
+          </section>
+        )}
+      </div>
+    );
+  }
+
+  const tags = techTags(activeProject.tech_context);
+
   return (
     <div className={styles.container}>
-      <section className={styles.workspacePanel}>
-        <label>Проєкт
-          <select value={activeProjectId || ''} onChange={(event) => {
-            const project = projects.find((item) => item.id === Number(event.target.value));
-            if (project) selectProject(project);
-          }}>
-            {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
-          </select>
-        </label>
-        <div className={styles.projectActions}>
-          <button type="button" className={styles.secondaryButton} onClick={createProject}>+ Новий проєкт</button>
-          {activeProjectId && <button type="button" className={styles.projectDelete} onClick={deleteProject}>Видалити проєкт</button>}
+      <section
+        className={styles.projectHeader}
+        style={{ '--hue': projectHue(activeProject), viewTransitionName: `project-${projectId}` }}
+      >
+        <Link to="/" className={styles.backLink} onClick={goToProjects}>
+          <Icon name="back" size={16} /> Усі проєкти
+        </Link>
+        <div className={styles.projectIdentity}>
+          <span className={styles.projectMono} aria-hidden="true">{initials(activeProject.name)}</span>
+          <div className={styles.projectText}>
+            <span className={styles.sectionEyebrow}>Проєкт</span>
+            <h1 className={styles.projectName}>{activeProject.name}</h1>
+            {activeProject.description && <p className={styles.projectDescription}>{activeProject.description}</p>}
+          </div>
+          {tags.length > 0 && (
+            <ul className={styles.techList} aria-label="Технології">
+              {tags.map((tag) => <li key={tag}>{tag}</li>)}
+            </ul>
+          )}
         </div>
-        <div className={styles.boardTabs}>
-          {(activeProject?.boards || []).map((board) => (
-            <div className={styles.boardTabWrap} key={board.id}>
-              <button type="button" className={activeBoardId === board.id ? styles.boardTabActive : styles.boardTab} onClick={() => setActiveBoardId(board.id)}>{board.name}</button>
-              <button type="button" className={styles.boardEdit} onClick={() => renameBoard(board)} title="Перейменувати дошку">✎</button>
-              <button type="button" className={styles.boardDelete} onClick={() => deleteBoard(board)} title="Видалити дошку">×</button>
+        <div className={styles.boardTabs} aria-label="Дошки проєкту">
+          {(activeProject.boards || []).map((board) => (
+            <div className={`${styles.boardTabWrap} ${activeBoardId === board.id ? styles.boardTabWrapActive : ''}`} key={board.id}>
+              <button
+                type="button"
+                className={activeBoardId === board.id ? styles.boardTabActive : styles.boardTab}
+                aria-pressed={activeBoardId === board.id}
+                onClick={() => setActiveBoardId(board.id)}
+              >
+                <Icon name="board" size={14} /> {board.name}
+              </button>
+              <button type="button" className={styles.boardEdit} onClick={() => renameBoard(board)} aria-label={`Перейменувати дошку ${board.name}`}>
+                <Icon name="edit" size={13} />
+              </button>
+              <button type="button" className={styles.boardDelete} onClick={() => deleteBoard(board)} aria-label={`Видалити дошку ${board.name}`}>
+                <Icon name="close" size={13} />
+              </button>
             </div>
           ))}
-          <button type="button" className={styles.boardTab} onClick={createBoard}>+ Нова дошка</button>
+          <button type="button" className={styles.boardAdd} onClick={createBoard}>
+            <Icon name="plus" size={14} /> Нова дошка
+          </button>
         </div>
       </section>
 
@@ -370,8 +412,8 @@ export function Home() {
 
       <section className={styles.generator}>
         <div>
-          <span className={styles.sectionEyebrow}>AI декомпозиція</span>
-          <h1>Створити план задачі</h1>
+          <span className={styles.sectionEyebrow}><Icon name="sparkles" size={13} /> AI декомпозиція</span>
+          <h2>Створити план задачі</h2>
         </div>
         <div className={styles.generatorRow}>
           <textarea
@@ -408,7 +450,25 @@ export function Home() {
             <button type="button" className={viewMode === 'swimlanes' ? styles.viewActive : ''} onClick={() => setViewMode('swimlanes')}>За задачами</button>
           </div>
         </div>
-        {loadingTasks ? <div className={styles.loading}>Завантаження задач...</div> : (
+        {!activeBoardId ? (
+          <div className={styles.emptyBoard}>
+            <Icon name="board" size={28} />
+            <p>У проєкті ще немає дошки.</p>
+            <button type="button" className={styles.primaryButton} onClick={createBoard}>
+              <Icon name="plus" size={16} /> Створити дошку
+            </button>
+          </div>
+        ) : loadingTasks ? (
+          <div className={styles.board} aria-busy="true" aria-label="Завантаження задач">
+            {COLUMNS.map((column) => (
+              <div className={`${styles.column} ${styles.skeletonColumn}`} key={column.id}>
+                <span className={styles.skeletonLine} />
+                <span className={styles.skeletonCard} />
+                <span className={styles.skeletonCard} />
+              </div>
+            ))}
+          </div>
+        ) : (
           <DragDropContext onDragEnd={onDragEnd}>
             {viewMode === 'board' ? renderBoard(
               activeEpicId === null
