@@ -4,13 +4,13 @@ AI Task Planner — веб-застосунок для розробників, �
 
 ## Команда
 
-| ПІБ | GitHub-нікнейм | Роль |
+| GitHub-нікнейм | ПІБ | Роль |
 |---|---|---|
-| _ПІБ_ | Nikita Schevchenko(https://github.com/NikitaSchevchenko) | **Тім Лід** |
-| _ПІБ_ | Kseniia Umrykhina | Product Manager |
-| _ПІБ_ | [TopazFX](https://github.com/TopazFX) | _роль_ |
-| _ПІБ_ | [nnnsoor](https://github.com/nnnsoor) | _роль_ |
-| _ПІБ_ | [pavlohavras73](https://github.com/pavlohavras73) | Frontend Developer |
+| NikitaSchevchenko | Шевченко Нікіта| **Тім Лід** |
+| TrivialKnulp | Умрихіна Ксенія| Product Manager |
+| TopazFX | Харина Сергій|Бекенд|
+| nnnsoor | Коптєва Анастасія| Тестувальник |
+| pavlohavras73 | Гаврась Павло| Frontend Developer |
 
 > Склад команди погоджено з викладачем. Тім Лід має роль Admin у репозиторії.
 
