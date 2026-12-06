@@ -207,6 +207,7 @@
 .generatorRow { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: var(--space-3); }
 .generatorRow textarea { min-height: 72px; width: 100%; }
 .spinner { width: 14px; height: 14px; border: 2px solid rgb(255 255 255 / 35%); border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; }
+
 @keyframes spin { to { transform: rotate(360deg); } }
 .error { border: 1px solid rgb(244 63 94 / 45%); background: rgb(244 63 94 / 10%); color: #fecdd3; border-radius: var(--radius-md); padding: var(--space-3); }
 .boardSection { padding: var(--space-5); }
@@ -267,4 +268,4 @@
 .boardEdit, .boardDelete { width: 26px; height: 26px; color: var(--color-text-muted); border-radius: 50%; }
 .boardDelete:hover { color: #fda4af; }
 
-@media (max-width: 760px) { .contextBody, .generatorRow { grid-template-columns: 1fr; }.board { grid-template-columns: repeat(4, 260px); }.previewDod { grid-template-columns: 1fr; }.previewTop { grid-template-columns: 1fr; }.modalFooter { flex-wrap: wrap; } }
+@media (width <= 760px) { .contextBody, .generatorRow { grid-template-columns: 1fr; }.board { grid-template-columns: repeat(4, 260px); }.previewDod { grid-template-columns: 1fr; }.previewTop { grid-template-columns: 1fr; }.modalFooter { flex-wrap: wrap; } }
