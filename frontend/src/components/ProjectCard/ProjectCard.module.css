@@ -1,0 +1,219 @@
+.card {
+  --accent: hsl(var(--hue) 85% 66%);
+  --accent-soft: hsl(var(--hue) 85% 66% / 16%);
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: var(--space-4);
+  min-block-size: 15rem;
+  padding: var(--space-5);
+  background: linear-gradient(180deg, rgb(30 41 59 / 72%), rgb(15 23 42 / 82%));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+  animation: rise var(--duration-slow) var(--ease-out-expo) backwards;
+  animation-delay: calc(var(--i) * 60ms);
+  transition:
+    transform var(--duration-normal) var(--ease-out-expo),
+    border-color var(--duration-normal) ease,
+    box-shadow var(--duration-normal) ease;
+}
+
+/* «Прожектор» за курсором */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 0%), var(--accent-soft), transparent 60%);
+  opacity: 0;
+  transition: opacity var(--duration-normal) ease;
+}
+
+/* Кольорова смуга зверху */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: 3px;
+  background: linear-gradient(90deg, var(--accent), transparent 85%);
+  opacity: 0.8;
+}
+
+.card:hover,
+.card:focus-within {
+  transform: translateY(-4px);
+  border-color: hsl(var(--hue) 85% 66% / 45%);
+  box-shadow: var(--shadow-card), 0 18px 40px -20px hsl(var(--hue) 85% 55% / 70%);
+}
+
+.card:hover::before,
+.card:focus-within::before {
+  opacity: 1;
+}
+
+.card:has(.open:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.mono {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: white;
+  background: linear-gradient(135deg, hsl(var(--hue) 80% 60%), hsl(calc(var(--hue) + 40) 80% 55%));
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 20px -8px hsl(var(--hue) 80% 50% / 80%), inset 0 1px 0 rgb(255 255 255 / 25%);
+  transition: transform var(--duration-normal) var(--ease-spring);
+}
+
+.card:hover .mono {
+  transform: rotate(-6deg) scale(1.06);
+}
+
+.titleWrap {
+  display: grid;
+  gap: 0.2rem;
+  min-inline-size: 0;
+}
+
+.title {
+  font-size: var(--font-size-lg);
+  letter-spacing: -0.015em;
+}
+
+/* Уся картка клікабельна: розтягуємо кнопку назви на всю площу */
+.open {
+  inline-size: 100%;
+  overflow: hidden;
+  font: inherit;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.open:focus-visible {
+  outline: none;
+}
+
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 0.15rem;
+  opacity: 0.55;
+  transition: opacity var(--duration-fast) ease;
+}
+
+.card:hover .actions,
+.actions:focus-within {
+  opacity: 1;
+}
+
+.desc {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text-secondary);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.descEmpty {
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  font-family: var(--font-family-mono);
+  font-size: 0.7rem;
+  color: #c7d2fe;
+  background: rgb(99 102 241 / 12%);
+  border: 1px solid rgb(129 140 248 / 22%);
+  border-radius: var(--radius-sm);
+}
+
+.more {
+  color: var(--color-text-muted);
+  background: rgb(148 163 184 / 8%);
+  border-color: var(--glass-border);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block-start: var(--space-3);
+  font-size: var(--font-size-sm);
+  border-block-start: 1px solid var(--color-border-subtle);
+}
+
+.boards {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--accent);
+}
+
+.cta svg {
+  transition: transform var(--duration-normal) var(--ease-out-expo);
+}
+
+.card:hover .cta svg {
+  transform: translateX(4px);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}

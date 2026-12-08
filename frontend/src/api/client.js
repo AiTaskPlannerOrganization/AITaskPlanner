@@ -35,6 +35,19 @@ async function parseBody(response) {
 }
 
 /**
+ * Human-readable error text: { message }, FastAPI { detail: "..." }
+ * or validation errors { detail: [{ msg }] }; otherwise the HTTP status.
+ */
+function errorMessage(data, response) {
+  if (data && typeof data === 'object') {
+    if (typeof data.message === 'string') return data.message;
+    if (typeof data.detail === 'string') return data.detail;
+    if (Array.isArray(data.detail) && typeof data.detail[0]?.msg === 'string') return data.detail[0].msg;
+  }
+  return `Request failed with status ${response.status}${response.statusText ? ` (${response.statusText})` : ''}`;
+}
+
+/**
  * Perform an HTTP request and return the parsed response body.
  * @param {string} endpoint - API path, e.g. '/api/health'
  * @param {RequestInit & { body?: unknown }} [options] - fetch options; a plain object body is JSON-encoded
@@ -66,11 +79,7 @@ export async function apiClient(endpoint, options = {}) {
       window.dispatchEvent(new Event('auth-expired'));
     }
 
-    const message =
-      data && typeof data === 'object' && typeof data.message === 'string'
-        ? data.message
-        : `Request failed with status ${response.status}${response.statusText ? ` (${response.statusText})` : ''}`;
-    const error = new Error(message);
+    const error = new Error(errorMessage(data, response));
     error.status = response.status;
     error.data = data;
     throw error;

@@ -19,6 +19,7 @@ def task_to_dict(task: Task) -> dict:
         epic = {"id": task.epic.id, "title": task.epic.title, "color": task.epic.color}
     return {
         "id": task.id,
+        "board_id": task.board_id,
         "title": task.title,
         "description": task.description,
         "category": task.category,

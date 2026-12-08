@@ -63,7 +63,27 @@
     font-size: var(--font-size-base);
     color: var(--color-text-primary);
     background-color: var(--color-bg-app);
+    background-image:
+      radial-gradient(60rem 36rem at 12% -10%, rgb(99 102 241 / 18%), transparent 60%),
+      radial-gradient(48rem 30rem at 95% 0%, rgb(34 211 238 / 10%), transparent 60%),
+      radial-gradient(40rem 30rem at 50% 110%, rgb(139 92 246 / 10%), transparent 60%);
+    background-attachment: fixed;
     overflow-y: scroll;
+    color-scheme: dark;
+  }
+
+  ::selection {
+    background: rgb(99 102 241 / 45%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 
   /* Accessibility: focus ring */
@@ -81,5 +101,19 @@
   code, kbd, samp, pre {
     font-family: var(--font-family-mono);
     font-size: 0.9em;
+  }
+}
+
+/* Плавна зміна сторінок (View Transitions API), лише без prefers-reduced-motion */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 280ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
